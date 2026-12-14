@@ -21,14 +21,14 @@ use Medas\Core\{Attributes\ConfigValue, Attributes\Service, StringMaker};
 readonly class TablePrinter
 {
     public function __construct(
-        #[ConfigValue(NullGlyph::class)]
-        private string $nullGlyph,
-
         #[ConfigValue(TableLeftIndent::class)]
         private int    $leftIndent,
 
         #[ConfigValue(TableColumnSeparator::class)]
         private int    $columnSeparator,
+
+        #[ConfigValue(NullGlyph::class)]
+        private string $nullGlyph,
     )
     {
     }
