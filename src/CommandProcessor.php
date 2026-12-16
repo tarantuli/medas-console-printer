@@ -32,7 +32,8 @@ readonly class CommandProcessor
             $this->printer->print(Text::create("Could not execute command \"$argument\":", SafeColor::Red));
             $this->printer->print(Text::create('   ' . $exception->getMessage(), SafeColor::Red));
 
-            return;
+            // Scripts that call bin/medas, such as a deploy, must see this as a failure.
+            exit(1);
         }
 
         $parsed = $this->argumentParser->parse($command, $givenArguments);

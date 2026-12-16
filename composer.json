@@ -18,7 +18,6 @@
     "ext-mbstring": "*"
   },
   "require-dev": {
-    "morphp/medas-config-manager": "^3",
     "morphp/medas-object-instantiator": "^4",
     "morphp/medas-service-manager": "^4",
     "phpunit/phpunit": "^10"

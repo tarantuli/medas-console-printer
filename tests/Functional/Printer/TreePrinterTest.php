@@ -47,7 +47,7 @@ class TreePrinterTest extends BaseTestClass
         $output = ob_get_clean();
 
         self::assertStringContainsString(
-            "\e[38;5;75m │ \e[0m\e[38;5;75m   \e[0m\e[38;5;75m └─\e[0m\e[mchild2.1.1\e[0m",
+            "\e[38;5;75m │ \e[0m\e[38;5;75m   \e[0m\e[38;5;75m └─\e[0mchild2.1.1\n",
             $output
         );
     }
