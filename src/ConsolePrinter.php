@@ -15,6 +15,16 @@ namespace Medas\ConsolePrinter;
 use Medas\Console\{Blocks, Diff, Printable, Printer, Table, Text, Tree};
 use Medas\Core\Attributes\{ConfigValue, Service};
 
+/**
+ * The default `Printer`: prints text, tables, trees and diffs to the standard output, with ANSI codes for the colours.
+ *
+ * It leaves each kind of printable to a printer of its own.
+ *
+ * @assumes The output is shown in a terminal that supports ANSI codes. There's no check for that, so the codes also end
+ *          up in a file or pipe.
+ * @notFor Printables of an application itself, since there's no way to add a printer for those. Build them from the
+ *         existing ones.
+ */
 #[Service]
 readonly class ConsolePrinter implements Printer
 {
@@ -30,6 +40,9 @@ readonly class ConsolePrinter implements Printer
     {
     }
 
+    /**
+     * @throws Exceptions\NoPrintingImplementationForBlockType When one isn't a printable from `medas-console`.
+     */
     public function print(Printable ...$blocks): Printer
     {
         foreach ($blocks as $block) {
@@ -98,6 +111,11 @@ readonly class ConsolePrinter implements Printer
         return $this;
     }
 
+    /**
+     * Prints a text and then a line break. This one isn't in the `Printer` interface.
+     *
+     * @param \Medas\Console\Formats\Format|null $format
+     */
     public function printTextLine(string $text, mixed $format = null): Printer
     {
         $this->print(Text::create($text, $format));

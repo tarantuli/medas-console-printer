@@ -14,6 +14,9 @@ namespace Medas\ConsolePrinter\Tables;
 
 use Medas\Console\{Align, ColumnDef};
 
+/**
+ * A column of the table that's being printed, with its final width.
+ */
 class Column
 {
     public function __construct(
@@ -23,9 +26,8 @@ class Column
         public bool           $truncate = false,
 
         /**
-         * The declarative column this was built from, or null for a plain string header.
-         * The presence of a `ColumnDef` is what switches this column from the legacy auto-align/
-         * never-truncate behaviour to the explicit width/align/truncate/style it declares.
+         * What this column was made from, or `null` for a plain header. Only with a `ColumnDef`, the alignment and
+         * truncation above are used. Otherwise, numbers are aligned to the right and nothing is cut off.
          */
         public ColumnDef|null $columnDef = null,
     )

@@ -14,6 +14,9 @@ namespace Medas\ConsolePrinter\ConfigOptions;
 
 use Medas\Core\{Attributes\Service, Interfaces\ConfigGroup, Interfaces\ConfigOption};
 
+/**
+ * Config option `console.table-left-indent`: how many spaces there are to the left of a table.
+ */
 #[Service]
 readonly class TableLeftIndent implements ConfigOption
 {

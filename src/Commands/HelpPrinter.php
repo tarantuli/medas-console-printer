@@ -16,6 +16,11 @@ use Medas\Console\{Commands\ConsoleCommand, Formats\SafeColor};
 use Medas\ConsolePrinter\ConsolePrinter;
 use Medas\Core\Attributes\Service;
 
+/**
+ * Prints the help of a command: its description, arguments and options.
+ *
+ * @notFor The options that every command has, like `--help` itself. Those aren't listed.
+ */
 #[Service]
 readonly class HelpPrinter
 {
@@ -25,6 +30,7 @@ readonly class HelpPrinter
     {
     }
 
+    /** Prints the help of the given command, without running it. */
     public function print(ConsoleCommand $command): void
     {
         $this->printer

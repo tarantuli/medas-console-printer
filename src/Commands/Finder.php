@@ -16,15 +16,25 @@ use Medas\Console\Commands\{ConsoleCommand, ConsoleCommandGroup};
 use Medas\ConsolePrinter\Exceptions;
 use Medas\Core\Attributes\Service;
 
+/**
+ * Finds the command that someone typed: by an alias, or by the path of its group and its name.
+ *
+ * The start of a name is enough for each part, as long as only one group or command starts with it: `serv:clear` finds
+ * `services:clear-caches`. A name that matches exactly always wins. An alias has to be complete.
+ */
 #[Service]
 readonly class Finder
 {
     public function __construct(
+        /** Has all commands, groups and aliases. */
         private Repository $repository,
     )
     {
     }
 
+    /**
+     * @throws Exceptions\FinderException When nothing matches, or more than one group or command does.
+     */
     public function find(string $command): ConsoleCommand
     {
         if ($processor = $this->repository->findAlias($command)) {

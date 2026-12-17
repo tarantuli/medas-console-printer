@@ -14,6 +14,9 @@ namespace Medas\ConsolePrinter\ConfigOptions;
 
 use Medas\Core\{Attributes\Service, Interfaces\ConfigGroup, Interfaces\ConfigOption};
 
+/**
+ * Config option `console.null-glyph`: what's printed for a `null`, in a table or between other output.
+ */
 #[Service]
 readonly class NullGlyph implements ConfigOption
 {

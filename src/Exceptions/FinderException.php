@@ -14,6 +14,10 @@ namespace Medas\ConsolePrinter\Exceptions;
 
 use Medas\Core\Exceptions\BaseException;
 
+/**
+ * Thrown when the command someone typed can't be found, or could be more than one. `CommandProcessor` prints the
+ * message and ends with exit code `1`.
+ */
 abstract class FinderException extends BaseException
 {
 }

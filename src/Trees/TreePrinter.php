@@ -16,6 +16,9 @@ use Medas\Console\{Formats\Format, Formats\SafeColor, Printable, Tree};
 use Medas\ConsolePrinter\ConsolePrinter;
 use Medas\Core\Attributes\Service;
 
+/**
+ * Prints a tree with one node per line, and lines that connect each node to its parent.
+ */
 #[Service]
 readonly class TreePrinter
 {
@@ -26,6 +29,7 @@ readonly class TreePrinter
         $this->boxDrawingColor = SafeColor::LightBlue;
     }
 
+    /** Prints the root node and everything below it. */
     public function print(Tree $tree, ConsolePrinter $printer): void
     {
         $this->printLevel($tree->rootNode, $tree->label, $tree->children, $printer);

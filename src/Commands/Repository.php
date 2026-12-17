@@ -16,6 +16,14 @@ use Medas\Console\{CommandRepository, Commands\ConsoleCommand, Commands\ConsoleC
 use Medas\ConsolePrinter\Exceptions;
 use Medas\Core\{Attributes\Service, Interfaces\ImplementorFinder, Interfaces\PrimesCache};
 
+/**
+ * Has every console command, group and alias of the application. It finds them by looking for the services that
+ * implement `ConsoleCommand` and `ConsoleCommandGroup`.
+ *
+ * @cache The class names of the commands and groups, and the aliases, are in the `'default'` cache until it's cleared.
+ *        So a new command or alias may not work before that.
+ * @state Keeps the commands, groups and aliases for the lifetime of the process.
+ */
 #[Service]
 class Repository implements CommandRepository, PrimesCache
 {
@@ -24,11 +32,18 @@ class Repository implements CommandRepository, PrimesCache
     private array $aliases;
 
     public function __construct(
+        /** Finds the commands and groups. */
         private readonly ImplementorFinder $implementorFinder,
     )
     {
     }
 
+    /**
+     * Returns the command with this alias, or `null` when there's none.
+     *
+     * @throws Exceptions\FoundInvalidAlias When any command has an alias that isn't allowed.
+     * @throws Exceptions\FoundDuplicateAliases When two commands have the same alias.
+     */
     public function findAlias(string $command): ConsoleCommand|null
     {
         if (!isset($this->aliases)) {
@@ -71,7 +86,11 @@ class Repository implements CommandRepository, PrimesCache
         return $aliases;
     }
 
-    /** @return ConsoleCommandGroup[] */
+    /**
+     * Returns the groups directly in another one, or those at the top for `null`.
+     *
+     * @return ConsoleCommandGroup[]
+     */
     public function getGroups(ConsoleCommandGroup|null $parent = null): array
     {
         $groups = [];
@@ -85,7 +104,11 @@ class Repository implements CommandRepository, PrimesCache
         return $groups;
     }
 
-    /** @return ConsoleCommandGroup[] */
+    /**
+     * Returns every group, at any level.
+     *
+     * @return ConsoleCommandGroup[]
+     */
     public function getAllGroups(): array
     {
         if (!isset($this->groups)) {
@@ -104,7 +127,11 @@ class Repository implements CommandRepository, PrimesCache
         return $this->groups;
     }
 
-    /** @return ConsoleCommand[] */
+    /**
+     * Returns the commands directly in a group.
+     *
+     * @return ConsoleCommand[]
+     */
     public function getProcessors(ConsoleCommandGroup $parent): array
     {
         $processors = [];
@@ -118,7 +145,11 @@ class Repository implements CommandRepository, PrimesCache
         return $processors;
     }
 
-    /** @return ConsoleCommand[] */
+    /**
+     * Returns every command, sorted by what to type for it.
+     *
+     * @return ConsoleCommand[]
+     */
     public function getAllCommands(): array
     {
         if (!isset($this->processors)) {

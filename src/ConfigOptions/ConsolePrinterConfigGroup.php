@@ -14,6 +14,9 @@ namespace Medas\ConsolePrinter\ConfigOptions;
 
 use Medas\Core\{Attributes\Service, Interfaces\ConfigGroup};
 
+/**
+ * The `console` group of config options, about how output looks.
+ */
 #[Service]
 class ConsolePrinterConfigGroup implements ConfigGroup
 {

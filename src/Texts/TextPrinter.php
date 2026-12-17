@@ -16,15 +16,22 @@ use Medas\Console\{Formats\Format, Style, Text};
 use Medas\ConsolePrinter\Formats\BashFormat;
 use Medas\Core\Attributes\Service;
 
+/**
+ * Prints a text with its formats, and resets them afterwards. Without formats, it prints the text as it is.
+ */
 #[Service]
 readonly class TextPrinter
 {
     public function __construct(
+        /** Has the ANSI codes of the formats. */
         private BashFormat $bashFormat,
     )
     {
     }
 
+    /**
+     * @throws \Medas\ConsolePrinter\Exceptions\UnknownFormat When the terminal can't show one of the formats.
+     */
     public function print(Text $block): void
     {
         [$text, $formats] = $this->resolve($block->text, $block->format);
@@ -38,11 +45,8 @@ readonly class TextPrinter
     }
 
     /**
-     * Expands any {@see Style} found among the block's formats: its layout (width/align/
-     * truncate/padding) is applied to the text right here, and its color/decoration is spliced
-     * into the atomic format list as if it had been passed directly. Plain atomic formats
-     * (`SafeColor`, `HexColor`, `Decoration`, ...) pass through unchanged, so existing callers
-     * that never use `Style` are unaffected.
+     * Replaces every `Style` by its separate formats, and applies its layout to the text. Other formats stay as they
+     * are.
      *
      * @param  Format[]  $formats
      * @return array{0: string, 1: Format[]}

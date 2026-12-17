@@ -20,6 +20,12 @@ use Medas\ConsolePrinter\Exceptions\{
 };
 use Medas\Core\Attributes\Service;
 
+/**
+ * Checks the options on the command line against those the command declares, and replaces short codes by long ones.
+ *
+ * It also accepts the options that every command has: `--help` with the short code `-?`, and `--debug`. These come
+ * first, so a command that declares an option with the same code never gets it.
+ */
 #[Service]
 readonly class OptionsNormalizer
 {
@@ -33,6 +39,13 @@ readonly class OptionsNormalizer
         ];
     }
 
+    /**
+     * @param array<string, string|bool> $options By short or long code, with `true` for an option without a value
+     * @return array<string, string|bool> By long code
+     * @throws UnknownOptionGiven When the command doesn't have an option.
+     * @throws RequiredOptionValueNotGiven When an option that needs a value has none.
+     * @throws DisallowedOptionValueGiven When an option that can't have a value has one.
+     */
     public function normalize(ConsoleCommand $command, array $options): array
     {
         $normalizedOptions = [];

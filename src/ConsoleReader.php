@@ -14,6 +14,12 @@ namespace Medas\ConsolePrinter;
 
 use Medas\Core\Attributes\Service;
 
+/**
+ * Asks for input on the console, and waits until someone has typed a line that's valid.
+ *
+ * @state Keeps the standard input open for the lifetime of the service.
+ * @notFor Secrets, since what's typed is visible.
+ */
 #[Service]
 readonly class ConsoleReader
 {
@@ -23,6 +29,7 @@ readonly class ConsoleReader
     private mixed $stdin;
 
     public function __construct(
+        /** Prints the prompt. */
         private ConsolePrinter $printer,
     )
     {
@@ -42,6 +49,11 @@ readonly class ConsoleReader
         }
     }
 
+    /**
+     * Returns the line that was typed. After invalid input, it asks again.
+     *
+     * @throws \RuntimeException When the input ends, for example because nobody is there to type.
+     */
     public function read(Reader\Options $options): string
     {
         do {

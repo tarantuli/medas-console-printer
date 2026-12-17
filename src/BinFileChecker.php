@@ -12,8 +12,18 @@ declare(strict_types=1);
 
 namespace Medas\ConsolePrinter;
 
+/**
+ * Checks whether the project has an up-to-date copy of `bin/medas`, the script that runs console commands. The package
+ * does this after every install.
+ *
+ * @assumes The working directory is the project root.
+ * @sideEffect Prints what's wrong, if anything: the copy is missing or differs from the one in this package, or the
+ *             project still has the old `bin/console`.
+ * @notFor Updating the copy. It only reports that it's outdated.
+ */
 readonly class BinFileChecker
 {
+    /** Compares the copy in the project with the one in this package. */
     public function check(): void
     {
         $workingDirectory = getcwd();

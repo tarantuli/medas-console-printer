@@ -23,24 +23,33 @@ use Medas\ConsolePrinter\{
 use Medas\Core\{Attributes\ConfigValue, Attributes\Service, StringMaker};
 
 /**
- * @see https://en.wikipedia.org/wiki/Box-drawing_character#Box_Drawing for box drawing characters
+ * Prints a table, with a line below the header. Columns are as wide as their content, unless a `ColumnDef` says
+ * otherwise.
+ *
+ * @performance Goes through all rows first to find the widths, so nothing is printed until the whole table is there.
  */
 #[Service]
 readonly class TablePrinter
 {
     public function __construct(
+        /** The number of spaces to the left of the table. */
         #[ConfigValue(TableLeftIndent::class)]
         private int    $leftIndent,
 
+        /** The number of spaces between columns. */
         #[ConfigValue(TableColumnSeparator::class)]
         private int    $columnSeparator,
 
+        /** Printed in cells that are `null`. */
         #[ConfigValue(NullGlyph::class)]
         private string $nullGlyph,
     )
     {
     }
 
+    /**
+     * @throws RecordAndHeaderHaveDifferentLengths When a row has more or fewer values than there are headers.
+     */
     public function print(Table $table, ConsolePrinter $printer, TablePrinter\Settings|null $settings = null): void
     {
         $job = new TablePrinter\Job($table, $printer, $settings ?? new TablePrinter\Settings());
@@ -201,10 +210,8 @@ readonly class TablePrinter
     }
 
     /**
-     * Pads/truncates/aligns a cell's text to its column's width. Columns built from a
-     * {@see ColumnDef} use its explicit `align`/`truncate`; a plain string-header column keeps
-     * the original behaviour exactly — auto-sized to content, right-aligned when the value is
-     * numeric, never truncated.
+     * Returns the text of a cell, as wide as its column. With a `ColumnDef`, that decides about the alignment and
+     * truncation. Otherwise, numbers are aligned to the right and nothing is cut off.
      */
     private function layout(string $value, Column $column): string
     {

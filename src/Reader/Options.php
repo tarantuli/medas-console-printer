@@ -14,20 +14,34 @@ namespace Medas\ConsolePrinter\Reader;
 
 use Medas\Console\Printable;
 
+/**
+ * What `ConsoleReader` should ask for, and which input it accepts.
+ *
+ * @see \Medas\ConsolePrinter\ConsoleReader
+ * @see InputValidators
+ */
 class Options
 {
     public function __construct(
+        /**
+         * Printed before each attempt. There's no space or line break added after it.
+         */
         public Printable|null $prompt = null,
 
         /**
-         * The validator should accept one argument, the input, and return a boolean
+         * A closure that gets the input and returns whether it's valid. The default has to be valid too.
          */
         public \Closure|null  $validator = null,
 
         /**
-         * If the input is an empty string, and there is a default value, the default is used
+         * Used when the input is empty. It must be a string. It isn't shown, so mention it in the prompt.
          */
         public mixed          $default = null,
+
+        /**
+         * Whether white space around the input is removed. Without this, the line break at the end stays too, so the
+         * input is never empty and the default is never used.
+         */
         public bool           $doTrim = true,
     )
     {

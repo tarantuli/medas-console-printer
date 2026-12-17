@@ -17,8 +17,13 @@ use Medas\ConsolePrinter\Exceptions\UnknownFormat;
 use Medas\Core\Attributes\Service;
 
 /**
- * @link https://misc.flogisoft.com/bash/tip_colors_and_formatting
- * @link https://robotmoon.com/256-colors/#table-of-color-codes
+ * Translates formats to the numbers in an ANSI code, which tell a terminal how to show a text.
+ *
+ * `SafeColor`, `HexColor` and `HexBgColor` use the palette of 256 colours. `BgColor` uses the basic colours, which
+ * depend on the colour scheme of the terminal.
+ *
+ * - [Colours and formatting](https://misc.flogisoft.com/bash/tip_colors_and_formatting)
+ * - [The 256 colours](https://robotmoon.com/256-colors/#table-of-color-codes)
  */
 #[Service]
 class BashFormat
@@ -324,6 +329,12 @@ class BashFormat
         '#eeeeee' => '255',
     ];
 
+    /**
+     * Returns the number or numbers for one format, without the escape characters around them.
+     *
+     * @throws UnknownFormat When it's a `HexColor` outside the 256 colours, or a kind of format this class doesn't
+     * know.
+     */
     public function getCode(Format $format): string
     {
         if ($format instanceof HexColor) {

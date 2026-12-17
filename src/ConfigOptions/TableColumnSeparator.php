@@ -14,6 +14,9 @@ namespace Medas\ConsolePrinter\ConfigOptions;
 
 use Medas\Core\{Attributes\Service, Interfaces\ConfigGroup, Interfaces\ConfigOption};
 
+/**
+ * Config option `console.table-column-separator`: how many spaces there are between the columns of a table.
+ */
 #[Service]
 readonly class TableColumnSeparator implements ConfigOption
 {

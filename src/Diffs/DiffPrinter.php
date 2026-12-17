@@ -16,9 +16,14 @@ use Medas\Console\{Diff, Formats\SafeColor, Text};
 use Medas\ConsolePrinter\ConsolePrinter;
 use Medas\Core\Attributes\Service;
 
+/**
+ * Prints a diff: added lines in green, removed ones in red, and positions in blue. The header with the names of the two
+ * files is left out.
+ */
 #[Service]
 readonly class DiffPrinter
 {
+    /** Prints every line of the diff on a line of its own. */
     public function print(Diff $diff, ConsolePrinter $printer): void
     {
         $isInHeader = true;

@@ -15,9 +15,22 @@ namespace Medas\ConsolePrinter;
 use Medas\Console\{Formats\SafeColor, Printer, Text};
 use Medas\Core\{Attributes\Service, Exceptions\Suggestions, StringMaker};
 
+/**
+ * Prints an exception with everything that helps to find its cause: the trace, with the arguments of every call, the
+ * message, and suggestions if it has any. The trace starts at the first call, so the message is at the bottom, where
+ * it's visible in a terminal.
+ *
+ * When that fails, for example because the printer itself is the cause, it prints a single line without any formatting.
+ *
+ * @notFor Handling uncaught exceptions; use `CliExceptionPrinter` from `medas-error-reporting` for that. It isn't an
+ *         `ExceptionHandler`.
+ * @notFor Output that others can see. Arguments in the trace may hold secrets, unless their parameter is marked with
+ *         `#[\SensitiveParameter]`.
+ */
 #[Service]
 readonly class ExceptionPrinter
 {
+    /** Prints the exception. It never throws one itself. */
     public function print(\Throwable $exception): void
     {
         try {

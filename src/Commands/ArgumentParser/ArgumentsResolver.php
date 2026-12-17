@@ -20,17 +20,21 @@ use Medas\ConsolePrinter\Exceptions\{
 };
 use Medas\Core\Attributes\Service;
 
+/**
+ * Gives the values on the command line to the arguments that the command declares, in order.
+ */
 #[Service]
 readonly class ArgumentsResolver
 {
     /**
-     * Maps the positional values given on the command line onto the named Arguments declared by the command
-     * via ConsoleCommand::arguments(), in order. Any Argument not supplied a value falls back to its
-     * `default`. Along the way, this validates that enough (and not too many) values were given, and runs
-     * each Argument's `validator` against the value(s) it received.
+     * Returns the value of every declared argument. Arguments without a value get their default, and a variadic
+     * argument gets an array with all values that are left.
      *
      * @param string[] $values
-     * @return array<string, mixed> keyed by Argument::$name, ready to hand to CommandInput unchanged
+     * @return array<string, mixed> By the name of the argument, as `CommandInput` takes it
+     * @throws TooFewArgumentsGiven When a required argument has no value.
+     * @throws TooManyArgumentsGiven When there are more values than arguments.
+     * @throws InvalidArgumentValueGiven When the validator of an argument refuses its value.
      */
     public function resolve(ConsoleCommand $command, array $values): array
     {
@@ -119,8 +123,8 @@ readonly class ArgumentsResolver
     }
 
     /**
-     * The names of the required Arguments from $fromIndex onward - the ones still awaiting a value at the
-     * point too few were given. Values are exhausted by then, so every required Argument from here is missing.
+     * Returns the names of the required arguments from `$fromIndex` on. There are no values left at that point, so all
+     * of them are missing.
      *
      * @param Argument[] $definitions
      * @return string[]

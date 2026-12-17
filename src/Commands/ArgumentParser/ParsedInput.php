@@ -13,23 +13,26 @@ declare(strict_types=1);
 namespace Medas\ConsolePrinter\Commands\ArgumentParser;
 
 /**
- * The result of parsing raw command-line parts: the positional values (not yet mapped
- * onto the command's named Arguments) and the recognised options. Sits between
- * ArgumentParser::parse() and ArgumentParser::validate() - the seam that lets --help be
- * handled before the arguments are validated.
+ * What's on the command line after the command, with the values and options apart. The options have been checked, but
+ * the values haven't been given to arguments yet. This is in between the two steps of `ArgumentParser`.
+ *
+ * @see \Medas\ConsolePrinter\Commands\ArgumentParser
  */
 readonly class ParsedInput
 {
     public function __construct(
-        /** @var string[] */
+        /** @var string[] The values for the arguments, in order */
         public array $values,
 
-        /** @var array<string, string|bool> */
+        /** @var array<string, string|bool> The options by long code, with `true` for one without a value */
         public array $options,
     )
     {
     }
 
+    /**
+     * Returns the value of an option, `true` when it has none, or `null` when it wasn't given.
+     */
     public function getOption(string $name): string|bool|null
     {
         return $this->options[$name] ?? null;

@@ -15,6 +15,11 @@ namespace Medas\ConsolePrinter\Tables\TablePrinter;
 use Medas\Console\Table;
 use Medas\ConsolePrinter\{ConsolePrinter, Tables\Column};
 
+/**
+ * One table that's being printed, with what `TablePrinter` works out along the way.
+ *
+ * @internal
+ */
 class Job
 {
     /** @var Column[] */
