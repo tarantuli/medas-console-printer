@@ -209,9 +209,7 @@ readonly class TablePrinter
     private function layout(string $value, Column $column): string
     {
         if ($column->columnDef && $column->truncate && mb_strwidth($value) > $column->width) {
-            $suffix = '…';
-            $keep = max(0, $column->width - mb_strwidth($suffix));
-            $value = mb_substr($value, 0, $keep) . $suffix;
+            $value = mb_strimwidth($value, 0, $column->width, '…');
         }
 
         $padLength = $column->width - mb_strwidth($value);

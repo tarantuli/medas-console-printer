@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace Medas\ConsolePrinterTest\Functional\Printer;
 
-use Medas\Console\{ConsolePackage, Table};
+use Medas\Console\{ColumnDef, ConsolePackage, Table};
 use Medas\ConsolePrinter\{ConsolePrinter, Tables\TablePrinter};
 use Medas\ConsolePrinterTest\Functional\BaseTestClass;
 use Medas\ServiceManager\ServiceManagerPackage;
@@ -34,5 +34,19 @@ class TablePrinterTest extends BaseTestClass
 
         self::assertStringContainsString('Medas\\ServiceManager\\ServiceManagerPackage', $output);
         self::assertStringContainsString('─', $output);
+    }
+
+    public function testWideCharactersStayWithinTheColumn(): void
+    {
+        ob_start();
+
+        $table = Table::create([ColumnDef::create('Title', width: 7), 'Status'], [['日本語テキスト', 'OK']]);
+
+        service(ConsolePrinter::class)->print($table);
+
+        $output = ob_get_clean();
+
+        self::assertStringContainsString('日本語…', $output);
+        self::assertStringNotContainsString('日本語テ', $output);
     }
 }
