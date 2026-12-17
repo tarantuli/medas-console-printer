@@ -196,7 +196,7 @@ php bin/medas re:g 2026-05
 
 If the prefix is ambiguous (matches more than one group or command) the runner prints an error listing the candidates.
 
-An unknown or ambiguous command ends with exit code `1`, so a script that calls `bin/medas` can tell that nothing was run.
+An unknown or ambiguous command ends with exit code `1`, so a script that calls `bin/medas` can tell that nothing was run. A command that throws `CommandFailed` (from `medas-console`) ends the same way.
 
 **Passing `--` to end option parsing:**
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Medas\ConsolePrinter;
 
-use Medas\Console\{Formats\SafeColor, Text};
+use Medas\Console\{Commands\CommandFailed, Formats\SafeColor, Text};
 use Medas\Core\{Attributes\Service, Events\DebugInformationGatherer};
 
 #[Service]
@@ -29,8 +29,8 @@ readonly class CommandProcessor
             $command = $this->commandFinder->find($argument);
         }
         catch (Exceptions\FinderException $exception) {
-            $this->printer->print(Text::create("Could not execute command \"$argument\":", SafeColor::Red));
-            $this->printer->print(Text::create('   ' . $exception->getMessage(), SafeColor::Red));
+            $this->printer->printLine(Text::create("Could not execute command \"$argument\":", SafeColor::Red));
+            $this->printer->printLine(Text::create('   ' . $exception->getMessage(), SafeColor::Red));
 
             // Scripts that call bin/medas, such as a deploy, must see this as a failure.
             exit(1);
@@ -46,7 +46,14 @@ readonly class CommandProcessor
 
         $commandInput = $this->argumentParser->validate($command, $parsed);
 
-        $command->process($commandInput);
+        try {
+            $command->process($commandInput);
+        }
+        catch (CommandFailed $exception) {
+            $this->printer->printLine(Text::create($exception->getMessage(), SafeColor::Red));
+
+            exit(1);
+        }
 
         if ($commandInput->getOption('debug')) {
             echo "\n\n[Debug information]\n";
