@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Medas\ConsolePrinter\Exceptions;
 
+use Medas\Console\ColumnDef;
 use Medas\Core\Exceptions\BaseException;
 
 class RecordAndHeaderHaveDifferentLengths extends BaseException
@@ -23,7 +24,12 @@ class RecordAndHeaderHaveDifferentLengths extends BaseException
             array_map(fn(mixed $v) => is_string($v) ? $v : gettype($v), $record)
         );
 
-        parent::__construct($index, $recordStr, implode(', ', $header));
+        $headerStr = implode(
+            ', ',
+            array_map(fn(mixed $v) => $v instanceof ColumnDef ? $v->header : (string) $v, $header)
+        );
+
+        parent::__construct($index, $recordStr, $headerStr);
     }
 
     public function pattern(): string

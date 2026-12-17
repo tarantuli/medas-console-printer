@@ -21,12 +21,20 @@ readonly class DiffPrinter
 {
     public function print(Diff $diff, ConsolePrinter $printer): void
     {
+        $isInHeader = true;
+
         foreach (explode("\n", $diff->output) as $line) {
-            if (in_array(substr($line, 0, 3), ['+++', '---'])) {
+            $type = substr($line, 0, 1);
+
+            if ($type === '@') {
+                $isInHeader = false;
+            }
+
+            // Only in the header, because a removed line that starts with "--", like an SQL comment, looks the same
+            if ($isInHeader && in_array(substr($line, 0, 3), ['+++', '---'])) {
                 continue;
             }
 
-            $type = substr($line, 0, 1);
             $color = match ($type) {
                 '+' => SafeColor::Green,
                 '-' => SafeColor::Red,

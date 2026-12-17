@@ -44,11 +44,11 @@ readonly class ConsoleReader
 
     public function read(Reader\Options $options): string
     {
-        if ($options->prompt) {
-            $this->printer->print($options->prompt);
-        }
-
         do {
+            if ($options->prompt) {
+                $this->printer->print($options->prompt);
+            }
+
             $input = fgets($this->stdin);
 
             if ($input === false) {

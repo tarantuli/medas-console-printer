@@ -13,7 +13,11 @@ declare(strict_types=1);
 namespace Medas\ConsolePrinterTest\Functional\Printer;
 
 use Medas\Console\{ColumnDef, ConsolePackage, Table};
-use Medas\ConsolePrinter\{ConsolePrinter, Tables\TablePrinter};
+use Medas\ConsolePrinter\{
+    ConsolePrinter,
+    Exceptions\RecordAndHeaderHaveDifferentLengths,
+    Tables\TablePrinter
+};
 use Medas\ConsolePrinterTest\Functional\BaseTestClass;
 use Medas\ServiceManager\ServiceManagerPackage;
 
@@ -48,5 +52,13 @@ class TablePrinterTest extends BaseTestClass
 
         self::assertStringContainsString('日本語…', $output);
         self::assertStringNotContainsString('日本語テ', $output);
+    }
+
+    public function testARowThatIsTooShortIsRefused(): void
+    {
+        $this->expectException(RecordAndHeaderHaveDifferentLengths::class);
+        $this->expectExceptionMessage('Title, Status');
+
+        service(ConsolePrinter::class)->print(Table::create([ColumnDef::create('Title'), 'Status'], [['one']]));
     }
 }

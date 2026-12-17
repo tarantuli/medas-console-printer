@@ -17,7 +17,7 @@ The terminal-rendering implementation for `medas-console`. It provides `ConsoleP
 | `Blocks` | Recursively renders each contained `Printable` |
 | `null` | A configurable null glyph (default: `〜`) |
 
-**`CommandProcessor`** is the entry point called from `bin/console`. It resolves the command from `$argv`, parses arguments and options via `ArgumentParser`, and calls `process()` on the found command. Command and group names support unambiguous prefix matching — typing the shortest unambiguous prefix of a name is enough to invoke it.
+**`CommandProcessor`** is the entry point called from `bin/medas`. It resolves the command from `$argv`, parses arguments and options via `ArgumentParser`, and calls `process()` on the found command. Command and group names support unambiguous prefix matching — typing the shortest unambiguous prefix of a name is enough to invoke it.
 
 **`ConsoleReader`** reads a line from stdin, optionally printing a prompt first, trimming whitespace, applying a default for empty input, and re-prompting until a validator closure returns `true`. `InputValidators` ships ready-made validators for email addresses, strings (min/max length), integers (min/max value), and boolean yes/no.
 
@@ -25,9 +25,9 @@ The terminal-rendering implementation for `medas-console`. It provides `ConsoleP
 
 | Option | Default | Description |
 |---|---|---|
-| `console-printer.null-glyph` | `〜` | Symbol printed in place of `null` values |
-| `console-printer.table-column-separator` | `3` | Spaces between table columns |
-| `console-printer.table-left-indent` | `3` | Spaces to indent table rows from the left |
+| `console.null-glyph` | `〜` | Symbol printed in place of `null` values |
+| `console.table-column-separator` | `3` | Spaces between table columns |
+| `console.table-left-indent` | `3` | Spaces to indent table rows from the left |
 
 ## Usage
 
@@ -45,7 +45,7 @@ ConsolePrinterPackage::instance();
 
 ```php
 use Medas\Console\{Printer, Table, Text, Tree};
-use Medas\Console\Formats\{SafeColor, Style};
+use Medas\Console\Formats\{Decoration, SafeColor};
 use Medas\Console\Commands\{BaseConsoleCommand, CommandInput};
 use Medas\Core\Attributes\Service;
 
@@ -63,7 +63,7 @@ readonly class MyCommand extends BaseConsoleCommand
     {
         // Simple coloured line
         $this->printer->printLine(
-            Text::create('Build complete ', SafeColor::Green, Style::Bold),
+            Text::create('Build complete ', SafeColor::Green, Decoration::Bold),
             Text::create('(3 warnings)', SafeColor::Orange),
         );
 
@@ -85,7 +85,7 @@ readonly class MyCommand extends BaseConsoleCommand
 **Reading interactive input:**
 
 ```php
-use Medas\ConsolePrinter\{ConsoleReader, ExceptionPrinter};
+use Medas\ConsolePrinter\ConsoleReader;
 use Medas\ConsolePrinter\Reader\{InputValidators, Options};
 use Medas\Console\Text;
 use Medas\Console\Formats\SafeColor;
@@ -141,31 +141,29 @@ $input = $this->reader->read(new Options(
 ));
 ```
 
-**Using `ExceptionPrinter` as an exception handler:**
+**Printing an exception:**
 
 ```php
 use Medas\ConsolePrinter\ExceptionPrinter;
 
-// Wire it up in your bootstrap or ServiceConfig
-$config->addExceptionHandlerClasses(ExceptionPrinter::class);
+service(ExceptionPrinter::class)->print($exception);
 ```
 
-When an uncaught exception reaches it, `ExceptionPrinter` prints the full reversed backtrace with file, line, class, method, and arguments, followed by the exception class and message. If the exception implements `Suggestions`, a suggestions block is printed below the message. It falls back to a plain `echo` if the `Printer` itself is unavailable.
+`ExceptionPrinter` isn't an exception handler. For uncaught exceptions, register `CliExceptionPrinter` from
+`medas-error-reporting`.
 
-**The `bin/console` entry point:**
+`ExceptionPrinter` prints the full reversed backtrace with file, line, class, method, and arguments, followed by the exception class and message. If the exception implements `Suggestions`, a suggestions block is printed below the message. It falls back to a plain `echo` if the `Printer` itself is unavailable.
 
-```php
-<?php
-// bin/console — bootstrap your application, then delegate to CommandProcessor
+**The `bin/medas` entry point:**
 
-require_once __DIR__ . '/../vendor/autoload.php';
-
-// ... register packages, build service container
-
-service(\Medas\ConsolePrinter\CommandProcessor::class)->process($argv);
+```bash
+cp vendor/morphp/medas-console-printer/bin/medas bin/medas
 ```
 
-`CommandProcessor` reads `$argv[0]` as the command token. If omitted it falls back to `console:command-list`. Group and command names support unambiguous prefix matching:
+Copy this file to your project. It loads `bootstrap.php` from the project root, which should build the service manager.
+After `composer install`, a message tells you when your copy differs from the one in the package.
+
+`CommandProcessor` gets the arguments without the name of the script, so the command comes first. If it's omitted it falls back to `console:command-list`. Group and command names support unambiguous prefix matching:
 
 ```bash
 # Full name
