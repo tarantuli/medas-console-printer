@@ -333,7 +333,7 @@ class BashFormat
      * Returns the number or numbers for one format, without the escape characters around them.
      *
      * @throws UnknownFormat When it's a `HexColor` outside the 256 colours, or a kind of format this class doesn't
-     * know.
+     *                       know.
      */
     public function getCode(Format $format): string
     {
