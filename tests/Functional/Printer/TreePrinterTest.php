@@ -59,4 +59,19 @@ class TreePrinterTest extends BaseTestClass
             $output
         );
     }
+
+    public function testPrintsThroughTheConsolePrinter(): void
+    {
+        ob_start();
+
+        try {
+            service(ConsolePrinter::class)->print(new Tree('root', fn($node) => $node, fn($node) => []));
+        }
+
+        finally {
+            $output = ob_get_clean();
+        }
+
+        self::assertSame("root\n", $output);
+    }
 }

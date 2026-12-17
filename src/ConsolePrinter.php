@@ -61,6 +61,8 @@ readonly class ConsolePrinter implements Printer
 
         if ($block instanceof Tree) {
             $this->treePrinter->print($block, $this);
+
+            return;
         }
 
         if ($block instanceof Diff) {
