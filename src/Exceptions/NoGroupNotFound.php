@@ -13,6 +13,6 @@ class NoGroupNotFound extends FinderException
 
     public function pattern(): string
     {
-        return 'Cannot find a group with %s';
+        return 'Cannot find a group with %l';
     }
 }
