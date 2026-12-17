@@ -68,7 +68,7 @@ readonly class PartsProcessor
                 }
 
                 if (strlen($name) > 1) {
-                    if ($value !== null) {
+                    if ($value !== true) {
                         throw new MultipleShortCodesWithValueGiven($name, $value);
                     }
 
@@ -79,7 +79,7 @@ readonly class PartsProcessor
                     }
                 }
                 else {
-                    $options[$name] = $value ?? true;
+                    $options[$name] = $value;
                 }
 
                 continue;
